@@ -4,12 +4,16 @@ const express = require('express');
 const cors = require('cors');
 const db = require('./db');
 const authRoutes = require('./routes/auth');
+const cartRoutes = require('./routes/cart');
+const path = require('path');
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, '../public')));
 app.use('/api/auth', authRoutes);
+app.use('/api/cart', cartRoutes);
 
 app.get('/', (req, res) => {
     res.json({
@@ -18,18 +22,76 @@ app.get('/', (req, res) => {
     });
 });
 
+
+// GET PRODUCTS WITH SEARCH AND CATEGORY FILTER
 app.get('/api/products', (req, res) => {
-    const products = db.prepare(`
-        SELECT id, name, description, price, stock, image_url
+    const { search, category } = req.query;
+
+    let sql = `
+        SELECT products.id, products.name,
+               products.description, products.price,
+               products.stock, products.image_url,
+               categories.name AS category
         FROM products
-        WHERE is_active = 1
-    `).all();
+        JOIN categories
+        ON products.category_id = categories.id
+        WHERE products.is_active = 1
+    `;
+
+    const params = [];
+
+    if (search) {
+        sql += ` AND products.name LIKE ?`;
+        params.push(`%${search}%`);
+    }
+
+    if (category) {
+        sql += ` AND products.category_id = ?`;
+        params.push(category);
+    }
+
+    sql += ` ORDER BY products.id DESC`;
+
+    const products = db.prepare(sql).all(...params);
 
     res.json(products);
 });
+// GET ALL CATEGORIES
+app.get('/api/categories', (req, res) => {
+    const categories = db.prepare(`
+        SELECT id, name
+        FROM categories
+        ORDER BY name
+    `).all();
 
+    res.json(categories);
+});
+// GET SINGLE PRODUCT DETAILS
+app.get('/api/products/:id', (req, res) => {
+    const product = db.prepare(`
+        SELECT products.id, products.name,
+               products.description, products.price,
+               products.stock, products.image_url,
+               categories.name AS category
+        FROM products
+        JOIN categories
+        ON products.category_id = categories.id
+        WHERE products.id = ?
+        AND products.is_active = 1
+    `).get(req.params.id);
+
+    if (!product) {
+        return res.status(404).json({
+            error: 'Product not found'
+        });
+    }
+
+    res.json(product);
+});
+// START SERVER
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
     console.log(`ShopEasy server running on port ${PORT}`);
 });
+

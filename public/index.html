@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEasy | Online Shopping</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home-page">
+
+    <header class="navbar">
+        <a href="index.html" class="logo">ShopEasy.</a>
+
+
+<nav class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="#products">Products</a>
+    <a href="cart.html">My Cart 🛒</a>
+    <a href="login.html">Login</a>
+    <a href="register.html">Register</a>
+</nav>
+
+    </header>
+
+    <main class="home-container">
+
+        <section class="hero">
+            <p class="hero-tag">WELCOME TO SHOPEASY</p>
+            <h1>Find Your Next Favourite Thing.</h1>
+            <p>Discover products you'll love at prices you'll enjoy.</p>
+            <a href="#products" class="shop-button">Shop Now</a>
+        </section>
+
+        <section class="user-section">
+            <span id="userInfo">Welcome, Guest!</span>
+            <button id="logoutButton" class="logout-button">
+                Logout
+            </button>
+        </section>
+
+        <section id="products" class="products-section">
+            <h2>Explore Our Products</h2>
+            <p class="section-description">
+                Find something perfect for you.
+            </p>
+
+            <div class="product-controls">
+                <input
+                    type="search"
+                    id="searchInput"
+                    placeholder="Search products..."
+                >
+
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+            </div>
+
+            <div id="productList" class="product-grid">
+                Loading products...
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 ShopEasy. All rights reserved.</p>
+    </footer>
+
+    <script src="js/home.js"></script>
+
+</body>
+</html>
