@@ -20,6 +20,7 @@ router.get('/', authenticateToken, (req, res) => {
             FROM cart_items
             JOIN products ON products.id = cart_items.product_id
             WHERE cart_items.user_id = ?
+AND products.is_active = 1
         `).all(req.user.id);
 
         const total = items.reduce((sum, item) => sum + item.subtotal, 0);
@@ -126,12 +127,18 @@ router.delete('/:productId', authenticateToken, (req, res) => {
             return res.status(400).json({ error: 'Invalid product ID' });
         }
 
-        db.prepare(`
-            DELETE FROM cart_items
-            WHERE user_id = ? AND product_id = ?
-        `).run(req.user.id, productId);
+const result = db.prepare(`
+    DELETE FROM cart_items
+    WHERE user_id = ? AND product_id = ?
+`).run(req.user.id, productId);
 
-        res.json({ message: 'Product removed from cart' });
+if (result.changes === 0) {
+    return res.status(404).json({
+        error: 'Cart item not found'
+    });
+}
+
+res.json({ message: 'Product removed from cart' });
     } catch (error) {
         console.error(error);
         res.status(500).json({ error: 'Unable to remove product' });

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopEasy</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home-page">
+
+    <header class="navbar">
+        <a href="index.html" class="logo">ShopEasy.</a>
+        <a href="cart.html">Back to Cart</a>
+    </header>
+
+    <main class="home-container">
+        <h1>Checkout</h1>
+
+        <form id="checkoutForm" class="auth-container">
+            <h2>Shipping Details</h2>
+
+            <label>Full Name</label>
+            <input type="text" id="fullName" minlength="2" maxlength="100" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" minlength="10" title="Enter a 10-digit phone number" required>
+
+            <label>Address</label>
+            <input type="text" id="address" maxlength="250" required>
+
+            <label>City</label>
+            <input type="text" id="city" maxlength="100" required>
+
+            <label>PIN Code</label>
+            <input type="text" id="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" minlength="6" title="Enter a 6-digit PIN code" required>
+
+            <h2>Payment Method</h2>
+            <p>Cash on Delivery (COD)</p>
+
+            <button type="submit">Place Order</button>
+        </form>
+    </main>
+
+    <script src="js/checkout.js"></script>
+</body>
+</html>

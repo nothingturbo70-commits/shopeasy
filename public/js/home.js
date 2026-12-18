@@ -1,4 +1,3 @@
-
 const API_URL = 'http://127.0.0.1:3000';
 
 const userInfo = document.getElementById('userInfo');
@@ -64,10 +63,102 @@ async function addToCart(productId) {
         }
 
         alert('Product added to cart successfully!');
-
     } catch (error) {
         alert('Cannot connect to server.');
     }
+}
+
+// CREATE PRODUCT CARD
+function createProductCard(product) {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+
+    const imageBox = document.createElement('div');
+    imageBox.className = 'product-image-box';
+
+    if (product.image_url) {
+        const image = document.createElement('img');
+        image.className = 'product-image';
+try {
+    const imageURL = new URL(product.image_url, window.location.origin);
+
+    if (imageURL.protocol === 'http:' || imageURL.protocol === 'https:') {
+        image.src = imageURL.href;
+    } else {
+        imageBox.textContent = '🛍️';
+        imageBox.classList.add('image-placeholder');
+        return imageBox;
+    }
+} catch {
+    imageBox.textContent = '🛍️';
+    imageBox.classList.add('image-placeholder');
+    return imageBox;
+}
+        image.alt = product.name;
+        image.loading = 'lazy';
+
+        image.onerror = () => {
+            image.remove();
+            imageBox.textContent = '🛍️';
+            imageBox.classList.add('image-placeholder');
+        };
+
+        imageBox.appendChild(image);
+    } else {
+        imageBox.textContent = '🛍️';
+        imageBox.classList.add('image-placeholder');
+    }
+
+    const content = document.createElement('div');
+    content.className = 'product-card-content';
+
+    const name = document.createElement('h3');
+    name.textContent = product.name;
+
+    const description = document.createElement('p');
+    description.className = 'product-description';
+    description.textContent = product.description || 'Discover this product.';
+
+    const price = document.createElement('p');
+    price.className = 'product-price';
+    price.textContent = `₹${(product.price / 100).toFixed(2)}`;
+
+    const stock = document.createElement('span');
+    stock.className = product.stock > 0
+        ? 'stock-label in-stock'
+        : 'stock-label out-of-stock';
+
+    stock.textContent = product.stock > 0
+        ? `✓ ${product.stock} available`
+        : 'Currently unavailable';
+
+    const actions = document.createElement('div');
+    actions.className = 'product-actions';
+
+    const button = document.createElement('button');
+    button.className = 'add-cart-button';
+    button.textContent = product.stock > 0
+        ? 'Add to Cart'
+        : 'Out of Stock';
+    button.disabled = product.stock <= 0;
+
+    button.addEventListener('click', () => {
+        addToCart(product.id);
+    });
+
+    const detailsButton = document.createElement('button');
+    detailsButton.className = 'details-button';
+    detailsButton.textContent = 'View Details';
+
+    detailsButton.addEventListener('click', () => {
+        window.location.href = `product.html?id=${product.id}`;
+    });
+
+    actions.append(button, detailsButton);
+    content.append(name, description, price, stock, actions);
+    card.append(imageBox, content);
+
+    return card;
 }
 
 // LOAD PRODUCTS
@@ -100,45 +191,7 @@ async function loadProducts() {
         }
 
         products.forEach(product => {
-            const card = document.createElement('div');
-            card.className = 'product-card';
-
-            const name = document.createElement('h3');
-            name.textContent = product.name;
-
-            const description = document.createElement('p');
-            description.textContent = product.description || '';
-
-            const price = document.createElement('p');
-            price.textContent = `₹${(product.price / 100).toFixed(2)}`;
-
-            const stock = document.createElement('p');
-            stock.textContent = product.stock > 0
-                ? `In Stock: ${product.stock}`
-                : 'Out of Stock';
-
-            const button = document.createElement('button');
-            button.textContent = product.stock > 0
-                ? 'Add to Cart'
-                : 'Out of Stock';
-
-            button.disabled = product.stock <= 0;
-
-button.addEventListener('click', () => {
-    addToCart(product.id);
-});
-
-// VIEW PRODUCT DETAILS
-const detailsButton = document.createElement('button');
-detailsButton.textContent = 'View Details';
-
-detailsButton.addEventListener('click', () => {
-    window.location.href = `product.html?id=${product.id}`;
-});
-
-card.append(name, description, price, stock, button, detailsButton);
-
-            productList.appendChild(card);
+            productList.appendChild(createProductCard(product));
         });
 
     } catch (error) {

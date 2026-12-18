@@ -10,15 +10,17 @@ router.post('/register', (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        if (!name || !email || !password) {
+        if (
+            typeof name !== 'string' ||
+            !name.trim() ||
+            name.trim().length > 80 ||
+            typeof email !== 'string' ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+            typeof password !== 'string' ||
+            password.length < 6
+        ) {
             return res.status(400).json({
-                error: 'Name, email and password are required'
-            });
-        }
-
-        if (password.length < 6) {
-            return res.status(400).json({
-                error: 'Password must be at least 6 characters'
+                error: 'Please enter a valid name, email and password (minimum 6 characters).'
             });
         }
 
@@ -49,15 +51,19 @@ router.post('/register', (req, res) => {
         res.status(500).json({ error: 'Registration failed' });
     }
 });
-
 // LOGIN
 router.post('/login', (req, res) => {
     try {
         const { email, password } = req.body;
 
-        if (!email || !password) {
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string' ||
+            !email.trim() ||
+            !password
+        ) {
             return res.status(400).json({
-                error: 'Email and password are required'
+                error: 'Valid email and password are required'
             });
         }
 

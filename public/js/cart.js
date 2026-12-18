@@ -31,7 +31,14 @@ async function loadCart() {
         } else {
             cartItems.innerHTML = data.items.map(item => `
                 <div class="cart-item">
-                    <h3>${item.name}</h3>
+
+<h3>${String(item.name ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+})[char])}</h3>
                     <p>Price: ₹${(item.price / 100).toFixed(2)}</p>
                     <p>Quantity: ${item.quantity}</p>
 

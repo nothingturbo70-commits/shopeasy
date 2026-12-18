@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Successful | ShopEasy</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home-page">
+
+    <main class="home-container">
+        <div class="product-card">
+            <h1>🎉 Order Placed Successfully!</h1>
+
+            <p>Thank you for shopping with ShopEasy.</p>
+
+            <h2 id="orderId">Your order has been confirmed.</h2>
+
+            <p>Payment Method: Cash on Delivery</p>
+
+            <a href="index.html">
+                <button type="button">Continue Shopping</button>
+            </a>
+        </div>
+    </main>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id');
+
+        document.getElementById('orderId').textContent =
+            id ? `Your Order ID: #${id}` : 'Your order has been confirmed.';
+    </script>
+
+</body>
+</html>

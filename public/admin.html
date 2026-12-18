@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | ShopEasy</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="home-page">
+
+    <header class="navbar">
+        <a href="index.html" class="logo">ShopEasy.</a>
+        <a href="index.html">Visit Store</a>
+        <button onclick="logoutAdmin()">Logout</button>
+    </header>
+
+    <main class="home-container">
+
+        <h1>Admin Dashboard 👑</h1>
+        <p>Manage your ShopEasy store from here.</p>
+
+        <section>
+            <h2>📦 Product Management</h2>
+
+            <form id="productForm">
+                <input type="hidden" id="productId">
+
+                <input type="text" id="productName"
+                    placeholder="Product Name" required>
+
+                <textarea id="productDescription"
+                    placeholder="Product Description" required></textarea>
+
+                <input type="number" id="productPrice"
+                    placeholder="Price in rupees (e.g. 499)"
+                    min="1" required>
+
+                <input type="number" id="productStock"
+                    placeholder="Stock Quantity" min="0" required>
+
+                <select id="productCategory" required>
+                    <option value="">Select Category</option>
+                </select>
+
+                <input type="text" id="productImage"
+                    placeholder="Product Image URL">
+
+                <button type="submit" id="saveProduct">
+                    Add Product
+                </button>
+
+                <button type="button" id="cancelEdit"
+                    onclick="resetProductForm()">
+                    Cancel Edit
+                </button>
+            </form>
+
+            <h3>All Products</h3>
+            <div id="adminProducts">Loading products...</div>
+        </section>
+
+        <hr>
+
+        <section>
+            <h2>🏷️ Category Management</h2>
+
+            <form id="categoryForm">
+                <input type="text" id="categoryName"
+                    placeholder="New Category Name" required>
+
+                <button type="submit">Add Category</button>
+            </form>
+
+            <div id="adminCategories">Loading categories...</div>
+        </section>
+
+        <hr>
+
+        <section>
+            <h2>🛒 Order Management</h2>
+            <div id="adminOrders">Loading orders...</div>
+        </section>
+
+    </main>
+
+    <script src="js/admin.js"></script>
+
+</body>
+</html>
