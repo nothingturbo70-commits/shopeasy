@@ -12,6 +12,33 @@ const {
 router.use(authenticateToken, requireAdmin);
 
 
+// GET ADMIN DASHBOARD STATISTICS
+router.get('/stats', (req, res) => {
+    const stats = {
+        products: db.prepare(`
+            SELECT COUNT(*) AS total
+            FROM products WHERE is_active = 1
+        `).get().total,
+
+        customers: db.prepare(`
+            SELECT COUNT(*) AS total
+            FROM users WHERE role = 'customer'
+        `).get().total,
+
+        orders: db.prepare(`
+            SELECT COUNT(*) AS total
+            FROM orders
+        `).get().total,
+
+        sales: db.prepare(`
+            SELECT COALESCE(SUM(total_amount), 0) AS total
+            FROM orders
+        `).get().total
+    };
+
+    res.json(stats);
+});
+
 // GET ACTIVE PRODUCTS
 router.get('/products', (req, res) => {
     const products = db.prepare(`

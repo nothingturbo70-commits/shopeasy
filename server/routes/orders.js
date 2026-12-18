@@ -204,4 +204,54 @@ router.get('/', authenticateToken, (req, res) => {
         });
     }
 });
+
+// GET ONE ORDER (CUSTOMER CAN ONLY VIEW THEIR OWN ORDER)
+router.get('/:id', authenticateToken, (req, res) => {
+    const orderId = Number(req.params.id);
+
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+        return res.status(400).json({
+            error: 'Invalid order ID.'
+        });
+    }
+
+    try {
+        const order = db.prepare(`
+            SELECT
+                id, total_amount, status, payment_method,
+                shipping_name, shipping_phone,
+                shipping_address, shipping_city,
+                shipping_pincode, created_at
+            FROM orders
+            WHERE id = ? AND user_id = ?
+        `).get(orderId, req.user.id);
+
+        if (!order) {
+            return res.status(404).json({
+                error: 'Order not found.'
+            });
+        }
+
+        const items = db.prepare(`
+            SELECT
+                order_items.product_id,
+                products.name,
+                order_items.quantity,
+                order_items.unit_price
+            FROM order_items
+            JOIN products
+                ON products.id = order_items.product_id
+            WHERE order_items.order_id = ?
+        `).all(orderId);
+
+        res.json({ ...order, items });
+
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            error: 'Unable to load order details.'
+        });
+    }
+});
+
 module.exports = router;

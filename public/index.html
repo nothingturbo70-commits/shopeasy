@@ -16,7 +16,7 @@
 <nav class="nav-links">
     <a href="index.html">Home</a>
     <a href="#products">Products</a>
-    <a href="cart.html">My Cart 🛒</a>
+    <a href="cart.html">My Cart 🛒 <span id="cartCount">0</span></a>
     <a href="orders.html">My Orders 📦</a>
     <a href="login.html">Login</a>
     <a href="register.html">Register</a>
@@ -56,11 +56,19 @@
                 <select id="categoryFilter">
                     <option value="">All Categories</option>
                 </select>
+
+                <select id="sortFilter">
+                    <option value="">Newest First</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                </select>
             </div>
 
             <div id="productList" class="product-grid">
                 Loading products...
             </div>
+
+            <div id="pagination" class="product-controls"></div>
         </section>
 
     </main>

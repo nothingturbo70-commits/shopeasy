@@ -37,6 +37,17 @@ function escapeHTML(value) {
     })[char]);
 }
 
+// LOAD DASHBOARD STATISTICS
+async function loadStats() {
+    const stats = await apiRequest('/stats');
+
+    document.getElementById('statProducts').textContent = stats.products;
+    document.getElementById('statCustomers').textContent = stats.customers;
+    document.getElementById('statOrders').textContent = stats.orders;
+    document.getElementById('statSales').textContent =
+        '₹' + (stats.sales / 100).toFixed(2);
+}
+
 // LOAD CATEGORIES
 
 async function loadCategories() {
@@ -325,6 +336,7 @@ function logoutAdmin() {
 // INITIAL LOAD
 async function loadDashboard() {
     try {
+        await loadStats();
         await loadCategories();
         await loadProducts();
         await loadOrders();

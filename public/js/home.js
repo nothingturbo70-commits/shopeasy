@@ -6,11 +6,46 @@ const user = JSON.parse(localStorage.getItem('user'));
 const productList = document.getElementById('productList');
 const searchInput = document.getElementById('searchInput');
 const categoryFilter = document.getElementById('categoryFilter');
+const sortFilter = document.getElementById('sortFilter');
+const pagination = document.getElementById('pagination');
+let currentPage = 1;
 
 if (user) {
     userInfo.textContent = `Hello, ${user.name}!`;
 } else {
     userInfo.textContent = 'You are browsing as a guest.';
+}
+
+// UPDATE DYNAMIC CART COUNT
+async function updateCartCount() {
+    const badge = document.getElementById('cartCount');
+    const token = localStorage.getItem('token');
+
+    if (!badge) return;
+
+    if (!token) {
+        badge.textContent = '0';
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/api/cart`, {
+            headers: {
+                'Authorization': `Bearer ${token}`
+            }
+        });
+
+        if (!response.ok) throw new Error();
+
+        const data = await response.json();
+        const count = data.items.reduce(
+            (sum, item) => sum + item.quantity, 0
+        );
+
+        badge.textContent = count;
+    } catch (error) {
+        console.error('Unable to update cart count:', error);
+    }
 }
 
 // LOAD CATEGORIES
@@ -63,6 +98,7 @@ async function addToCart(productId) {
         }
 
         alert('Product added to cart successfully!');
+        await updateCartCount();
     } catch (error) {
         alert('Cannot connect to server.');
     }
@@ -176,14 +212,24 @@ async function loadProducts() {
             params.append('category', categoryFilter.value);
         }
 
+        if (sortFilter.value) {
+            params.append('sort', sortFilter.value);
+        }
+
+        params.append('page', currentPage);
+        params.append('limit', 8);
+
         const response = await fetch(
             `${API_URL}/api/products?${params.toString()}`
         );
 
         if (!response.ok) throw new Error();
 
-        const products = await response.json();
+        const data = await response.json();
+        const products = data.products;
+
         productList.replaceChildren();
+        pagination.replaceChildren();
 
         if (products.length === 0) {
             productList.textContent = 'No products found.';
@@ -194,6 +240,30 @@ async function loadProducts() {
             productList.appendChild(createProductCard(product));
         });
 
+        if (data.totalPages > 1) {
+            const previous = document.createElement('button');
+            previous.textContent = 'Previous';
+            previous.disabled = data.page <= 1;
+            previous.addEventListener('click', () => {
+                currentPage--;
+                loadProducts();
+            });
+
+            const pageInfo = document.createElement('span');
+            pageInfo.textContent =
+                ` Page ${data.page} of ${data.totalPages} `;
+
+            const next = document.createElement('button');
+            next.textContent = 'Next';
+            next.disabled = data.page >= data.totalPages;
+            next.addEventListener('click', () => {
+                currentPage++;
+                loadProducts();
+            });
+
+            pagination.append(previous, pageInfo, next);
+        }
+
     } catch (error) {
         productList.textContent = 'Unable to load products.';
         console.error(error);
@@ -201,8 +271,19 @@ async function loadProducts() {
 }
 
 // SEARCH AND FILTER
-searchInput.addEventListener('input', loadProducts);
-categoryFilter.addEventListener('change', loadProducts);
+searchInput.addEventListener('input', () => {
+    currentPage = 1;
+    loadProducts();
+});
+categoryFilter.addEventListener('change', () => {
+    currentPage = 1;
+    loadProducts();
+});
+
+sortFilter.addEventListener('change', () => {
+    currentPage = 1;
+    loadProducts();
+});
 
 // LOGOUT
 document.getElementById('logoutButton').addEventListener('click', () => {
@@ -216,6 +297,7 @@ document.getElementById('logoutButton').addEventListener('click', () => {
 async function initializeHome() {
     await loadCategories();
     await loadProducts();
+    await updateCartCount();
 }
 
 initializeHome();

@@ -7,30 +7,125 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="home-page">
-
     <main class="home-container">
         <div class="product-card">
-            <h1>🎉 Order Placed Successfully!</h1>
-
+            <h1>Order Placed Successfully!</h1>
             <p>Thank you for shopping with ShopEasy.</p>
 
-            <h2 id="orderId">Your order has been confirmed.</h2>
+            <h2 id="orderId">Loading order...</h2>
+            <p id="orderStatus"></p>
+            <p id="orderDate"></p>
 
-            <p>Payment Method: Cash on Delivery</p>
+            <h3>Products</h3>
+            <div id="orderItems">Loading products...</div>
 
-            <a href="index.html">
-                <button type="button">Continue Shopping</button>
-            </a>
+            <h2 id="orderTotal"></h2>
+
+            <h3>Shipping Details</h3>
+            <div id="shippingDetails"></div>
+
+            <p id="paymentMethod"></p>
+
+            <p id="errorMessage"></p>
+
+            <a href="orders.html">View My Orders</a>
+            <br><br>
+            <a href="index.html">Continue Shopping</a>
         </div>
     </main>
 
     <script>
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get('id');
+        const API_URL = 'http://127.0.0.1:3000';
+        const token = localStorage.getItem('token');
+        const orderId = new URLSearchParams(
+            window.location.search
+        ).get('id');
 
-        document.getElementById('orderId').textContent =
-            id ? `Your Order ID: #${id}` : 'Your order has been confirmed.';
+        const setText = (id, value) => {
+            document.getElementById(id).textContent = value;
+        };
+
+        async function loadOrder() {
+            if (!token) {
+                setText('errorMessage', 'Please login to view this order.');
+                return;
+            }
+
+            if (!orderId || !/^[1-9][0-9]*$/.test(orderId)) {
+                setText('errorMessage', 'Invalid order ID.');
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/orders/${orderId}`,
+                    {
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    }
+                );
+
+                const order = await response.json();
+
+                if (!response.ok) {
+                    setText(
+                        'errorMessage',
+                        order.error || 'Unable to load order.'
+                    );
+                    return;
+                }
+
+                setText('orderId', `Order #${order.id}`);
+                setText('orderStatus', `Status: ${order.status}`);
+                setText('orderDate', `Date: ${order.created_at}`);
+                setText(
+                    'orderTotal',
+                    `Total: ₹${(order.total_amount / 100).toFixed(2)}`
+                );
+                setText(
+                    'paymentMethod',
+                    `Payment: ${order.payment_method}`
+                );
+
+                const itemsContainer =
+                    document.getElementById('orderItems');
+                itemsContainer.replaceChildren();
+
+                order.items.forEach(item => {
+                    const row = document.createElement('p');
+                    row.textContent =
+                        `${item.name} × ${item.quantity} — ₹${(
+                            item.unit_price * item.quantity / 100
+                        ).toFixed(2)}`;
+                    itemsContainer.appendChild(row);
+                });
+
+                const shipping = document.getElementById(
+                    'shippingDetails'
+                );
+
+                [
+                    order.shipping_name,
+                    order.shipping_phone,
+                    order.shipping_address,
+                    order.shipping_city,
+                    order.shipping_pincode
+                ].forEach(value => {
+                    const row = document.createElement('p');
+                    row.textContent = value;
+                    shipping.appendChild(row);
+                });
+
+            } catch (error) {
+                setText(
+                    'errorMessage',
+                    'Cannot connect to server.'
+                );
+            }
+        }
+
+        loadOrder();
     </script>
-
 </body>
 </html>

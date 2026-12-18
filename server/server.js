@@ -29,39 +29,59 @@ app.get('/', (req, res) => {
 });
 
 
-// GET PRODUCTS WITH SEARCH AND CATEGORY FILTER
+// GET PRODUCTS WITH SEARCH, CATEGORY, SORTING AND PAGINATION
 app.get('/api/products', (req, res) => {
-    const { search, category } = req.query;
+    const search = String(req.query.search || '').trim();
+    const category = req.query.category;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(20, Math.max(1, parseInt(req.query.limit, 10) || 8));
+    const offset = (page - 1) * limit;
 
-    let sql = `
-        SELECT products.id, products.name,
-               products.description, products.price,
-               products.stock, products.image_url,
-               categories.name AS category
-        FROM products
-        JOIN categories
-        ON products.category_id = categories.id
-        WHERE products.is_active = 1
-    `;
+    const sortOptions = {
+        price_asc: 'products.price ASC',
+        price_desc: 'products.price DESC'
+    };
+    const orderBy = sortOptions[req.query.sort] || 'products.id DESC';
 
+    let where = 'WHERE products.is_active = 1';
     const params = [];
 
     if (search) {
-        sql += ` AND products.name LIKE ?`;
+        where += ' AND products.name LIKE ?';
         params.push(`%${search}%`);
     }
 
     if (category) {
-        sql += ` AND products.category_id = ?`;
+        where += ' AND products.category_id = ?';
         params.push(category);
     }
 
-    sql += ` ORDER BY products.id DESC`;
+    const total = db.prepare(`
+        SELECT COUNT(*) AS count
+        FROM products
+        ${where}
+    `).get(...params).count;
 
-    const products = db.prepare(sql).all(...params);
+    const products = db.prepare(`
+        SELECT products.id, products.name, products.description,
+               products.price, products.stock, products.image_url,
+               categories.name AS category
+        FROM products
+        JOIN categories ON products.category_id = categories.id
+        ${where}
+        ORDER BY ${orderBy}
+        LIMIT ? OFFSET ?
+    `).all(...params, limit, offset);
 
-    res.json(products);
+    res.json({
+        products,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit)
+    });
 });
+
 // GET ALL CATEGORIES
 app.get('/api/categories', (req, res) => {
     const categories = db.prepare(`
